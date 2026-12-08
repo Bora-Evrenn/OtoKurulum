@@ -115,8 +115,15 @@ calistir() {
 }
 
 # root olarak çalıştır (kendimiz root değilsek sudo ile).
+# GUI, SUDO_ASKPASS tanımlıysa parola için grafik pencere kullanır (sudo -A).
 yonetici() {
-  if [[ $EUID -eq 0 ]]; then calistir "$@"; else calistir sudo "$@"; fi
+  if [[ $EUID -eq 0 ]]; then
+    calistir "$@"
+  elif [[ -n "${SUDO_ASKPASS:-}" ]]; then
+    calistir sudo -A "$@"
+  else
+    calistir sudo "$@"
+  fi
 }
 
 komut_var() { command -v "$1" >/dev/null 2>&1; }
@@ -463,6 +470,8 @@ Kullanım: $0 [seçenekler]
   --sec steam,discord     Yalnızca seçilenleri kur
   --liste                 Kurulu durumları listele
   --kisayol-uygula        Kurulu uygulamalara kısayol/sabitleme/varsayılan tarayıcı uygula
+  --katalog               Uygulama kataloğunu sekme ayraçlı yaz (GUI için)
+  --durum-tsv             Kurulu durumları sekme ayraçlı yaz (GUI için)
 
 Seçenekler:
   --kisayolsuz            masaüstü kısayolu oluşturma
@@ -473,6 +482,23 @@ Seçenekler:
 
 Anahtarlar: $(IFS=,; echo "${ANAHTARLAR[*]}")
 EOF
+}
+
+# GUI için: anahtar<TAB>ad<TAB>açıklama
+katalog_yaz() {
+  local a
+  for a in "${ANAHTARLAR[@]}"; do
+    printf '%s\t%s\t%s\n' "$a" "${AD[$a]}" "${ACIKLAMA[$a]}"
+  done
+}
+
+# GUI için: anahtar<TAB>kurulu|kurulu-degil
+durum_tsv() {
+  local a
+  for a in "${ANAHTARLAR[@]}"; do
+    if kurulu_mu "$a"; then printf '%s\tkurulu\n' "$a"
+    else printf '%s\tkurulu-degil\n' "$a"; fi
+  done
 }
 
 durum_tablosu() {
@@ -498,7 +524,7 @@ anahtar_gecerli_mi() {
 
 # Aile betiği hazırlıkları yaptıktan sonra çağırır.
 ana() {
-  local hepsi=0 liste=0 uygula=0 secim="" a
+  local hepsi=0 liste=0 uygula=0 katalog=0 durum=0 secim="" a
   local -a secili=() kurulan=()
   local basarili=0 basarisiz=0 atlanan=0 rc
 
@@ -507,6 +533,8 @@ ana() {
       --hepsi) hepsi=1 ;;
       --liste) liste=1 ;;
       --kisayol-uygula) uygula=1 ;;
+      --katalog) katalog=1 ;;
+      --durum-tsv) durum=1 ;;
       --sec|--secim) shift; secim="${1:-}" ;;
       --kisayolsuz) KISAYOL=0 ;;
       --sabitlemesiz) SABITLE=0 ;;
@@ -517,6 +545,9 @@ ana() {
     esac
     shift
   done
+
+  if [[ $katalog -eq 1 ]]; then katalog_yaz; return 0; fi
+  if [[ $durum -eq 1 ]]; then durum_tsv; return 0; fi
 
   echo "==============================================="
   echo "  OtoKurulum ($PAKET_AILESI) — toplu uygulama kurulumu"
@@ -546,6 +577,12 @@ ana() {
     if [[ ${#kurulan[@]} -eq 0 ]]; then echo "Seçilenler arasında kurulu uygulama yok."; return 1; fi
     son_islemler "${kurulan[@]}"
     return 0
+  fi
+
+  # GUI'den gelindiyse sudo parolasını bir kez sor (sonraki adımlar önbelleği kullanır).
+  if [[ $KURU -eq 0 && $EUID -ne 0 && -n "${SUDO_ASKPASS:-}" ]]; then
+    baslik "Yönetici izni"
+    yonetici true || { hata "Yönetici izni alınamadı."; return 1; }
   fi
 
   baslik "Kurulum başlıyor — ${#secili[@]} uygulama ($PAKET_AILESI)"

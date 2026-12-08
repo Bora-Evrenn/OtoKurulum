@@ -13,3 +13,8 @@ build/
 # Geçici dosyalar
 *.tmp
 *.log
+
+# Python
+__pycache__/
+*.pyc
+

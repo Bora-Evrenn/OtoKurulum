@@ -1,6 +1,6 @@
 ﻿# OtoKurulum
 
-**Steam · VS Code · Firefox Developer Edition · Google Chrome · OpenCode GUI · Cline GUI · Discord · NVIDIA App — tek tıkla kuran Windows uygulaması (+ Linux DEB/RPM betikleri)**
+**Steam · VS Code · Firefox Developer Edition · Google Chrome · OpenCode GUI · Cline GUI · Discord · NVIDIA App — tek tıkla kuran Windows uygulaması (+ Linux DEB/RPM GUI ve betikleri)**
 
 OtoKurulum, seçtiğin uygulamaları **winget** ile (yoksa doğrudan indirme ile) sessizce kurar.
 Her indirme **güvenilir alan adı + SHA-256 + Authenticode dijital imza** ile doğrulanır;
@@ -43,6 +43,23 @@ bash rpm/otokurulum-rpm.sh --hepsi
 bash deb/otokurulum-deb.sh --sec chrome,lact
 bash rpm/otokurulum-rpm.sh --sec chrome,lact
 ```
+
+#### Linux GUI
+
+```bash
+# linux/ klasöründen doğrudan başlat:
+bash otokurulum-gui.sh
+
+# Uygulama menüsüne + masaüstüne kısayol ekle (yönetici gerekmez):
+bash gui-kur.sh
+```
+
+- Tkinter gerekir (`python3-tk` / `python3-tkinter`); başlatıcı eksikse kurmayı dener.
+- Arayüzde uygulamaları işaretle, seçenekleri belirle ve **SEÇİLENLERİ KUR**'a bas.
+- Yönetici gereken adımlarda sudo parolası grafik pencerede sorulur.
+- Canlı günlük, kurulu/kurulu değil durumu, `--kuru` (değişiklik yapmadan plan) ve **Durdur** vardır.
+
+**Konsol seçenekleri:**
 
 - Betiği **normal kullanıcı** olarak çalıştır; gerektiğinde `sudo` şifresi sorulur.
 - `--liste` kurulu durumları gösterir; `--kuru --hepsi` hiçbir değişiklik yapmadan planı yazar.
@@ -315,6 +332,10 @@ OtoKurulum\
 ├─ build\                  Derleme çıktıları (OtoKurulum.exe, OtoKurulum-cli.exe)
 └─ linux\                  Linux sürümü (bkz. bölüm 12)
    ├─ ortak.sh             Ortak katalog, doğrulama, kısayol/dock/varsayılan tarayıcı
+   ├─ otokurulum-gui.py    Tkinter tabanlı grafik arayüz
+   ├─ otokurulum-gui.sh    GUI başlatıcı (Tkinter bağımlılığını denetler)
+   ├─ gui-kur.sh           Uygulama menüsü + masaüstü kısayolu
+   ├─ otokurulum.png       Linux pencere/masaüstü simgesi
    ├─ deb\otokurulum-deb.sh   Debian/Ubuntu (apt)
    └─ rpm\otokurulum-rpm.sh   Fedora/RHEL (dnf)
 ```
@@ -426,7 +447,9 @@ powershell -ExecutionPolicy Bypass -File .\tools\manifest-kontrol.ps1
 
 Windows aracının yaptıklarının (uygulama kurulumu, masaüstü kısayolu, dock'a sabitleme,
 Firefox Developer Edition'ı varsayılan tarayıcı yapma) Linux karşılığı `linux\` altındadır.
-Derleme gerekmez; bash betikleridir. Linux'ta ek olarak **LACT** (ekran kartı kontrolü) kurulabilir.
+Derleme gerekmez; bash betikleridir. Masaüstü için Tkinter tabanlı GUI (`linux/otokurulum-gui.sh`),
+konsol/otomasyon için aynı betiklerin `--sec`, `--hepsi`, `--liste` kipleri vardır.
+Linux'ta ek olarak **LACT** (ekran kartı kontrolü) kurulabilir.
 
 | Kategori | Dağıtımlar | Betik |
 |---|---|---|
@@ -491,3 +514,5 @@ Günlük: `~/.local/state/otokurulum/otokurulum.log`.
 - NVIDIA satırı Linux'ta NVIDIA App değil **sürücüdür**; NVIDIA kartı yoksa atlanır.
 - LACT yalnızca `amd64` ve Debian 13+ / Ubuntu 24.04+ (DEB) veya Fedora (RPM) içindir;
   RHEL'de tam GUI paketi yoktur. NVIDIA'da proprietary sürücü + CUDA kitaplıkları gerekir.
+- Linux GUI için Python 3 + Tkinter ve grafik bir oturum gerekir; başlatıcı eksik Tkinter'ı
+  `python3-tk` / `python3-tkinter` paketiyle kurmayı dener.
