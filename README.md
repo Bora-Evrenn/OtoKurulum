@@ -10,6 +10,48 @@ Harici paket/SDK gerekmez: Windows'un kendi `csc.exe` derleyicisiyle derlenir.
 
 ---
 
+## Kurulum (kısa)
+
+### Windows 10/11
+
+```bat
+git clone https://github.com/Bora-Evrenn/OtoKurulum.git
+cd OtoKurulum
+derle.bat
+baslat.bat
+```
+
+1. `derle.bat` kaynaktan derler (Windows'ta hazır gelen .NET Framework 4.x kullanılır).
+2. `baslat.bat` arayüzü açar; UAC onayı ver, uygulamaları seç ve **SEÇİLENLERİ KUR**'a bas.
+3. Arayüzsüz kurulum: `hepsini-kur.bat` veya `build\OtoKurulum-cli.exe --hepsi`.
+   Yalnızca Chrome için: `build\OtoKurulum-cli.exe --sec chrome`.
+
+> Yönetici izni gerekir (Steam, Firefox, Chrome, NVIDIA App gibi makine geneli kurulumlar için).
+
+### Linux (DEB / RPM)
+
+```bash
+git clone https://github.com/Bora-Evrenn/OtoKurulum.git
+cd OtoKurulum/linux
+
+# Debian / Ubuntu / Linux Mint / Pop!_OS:
+bash deb/otokurulum-deb.sh --hepsi
+# Fedora:
+bash rpm/otokurulum-rpm.sh --hepsi
+
+# Yalnızca seçilenler (ör. Chrome + LACT):
+bash deb/otokurulum-deb.sh --sec chrome,lact
+bash rpm/otokurulum-rpm.sh --sec chrome,lact
+```
+
+- Betiği **normal kullanıcı** olarak çalıştır; gerektiğinde `sudo` şifresi sorulur.
+- `--liste` kurulu durumları gösterir; `--kuru --hepsi` hiçbir değişiklik yapmadan planı yazar.
+- Günlük: `~/.local/state/otokurulum/otokurulum.log`
+- **LACT** (ekran kartı kontrolü) yalnızca `amd64` içindir: DEB tarafında Debian 13+ / Ubuntu 24.04+,
+  RPM tarafında Fedora gerekir. NVIDIA'da proprietary sürücü + CUDA kitaplıkları gerekir.
+
+---
+
 ## 1. Ne yapar?
 
 | Özellik | Açıklama |
@@ -380,12 +422,11 @@ powershell -ExecutionPolicy Bypass -File .\tools\manifest-kontrol.ps1
 - **`--sec claude` belirsizliği düzeltildi:** kısmi ad eşleşmesi yüzünden "Claude Code" seçiliyordu;
   arama artık **tam anahtar → tam ad → ad başlangıcı → içerir** sırasıyla çalışıyor.
 - Arayüz koyu temada açıldı; tüm uygulamalar, sürümler, yüzde ilerlemesi ve günlük akışı çalışıyor.
-- Arayüz koyu temada açıldı; 9 uygulama, sürümler, yüzde ilerlemesi ve günlük akışı çalışıyor.
 ## 12. Linux: DEB ve RPM kategorileri
 
 Windows aracının yaptıklarının (uygulama kurulumu, masaüstü kısayolu, dock'a sabitleme,
 Firefox Developer Edition'ı varsayılan tarayıcı yapma) Linux karşılığı `linux\` altındadır.
-Derleme gerekmez; bash betikleridir.
+Derleme gerekmez; bash betikleridir. Linux'ta ek olarak **LACT** (ekran kartı kontrolü) kurulabilir.
 
 | Kategori | Dağıtımlar | Betik |
 |---|---|---|
@@ -421,6 +462,7 @@ Günlük: `~/.local/state/otokurulum/otokurulum.log`.
 | Discord | discord.com `.deb` | RPM Fusion (Fedora) |
 | NVIDIA | `ubuntu-drivers` / Debian `nvidia-driver` | `akmod-nvidia` (RPM Fusion) |
 | Google Chrome | Google APT deposu (`google-chrome-stable`) | Google RPM deposu (`google-chrome-stable`) |
+| LACT | GitHub sürümü `.deb` (`debian-13` / `ubuntu-2404`) | Fedora Copr (`ilyaz/LACT`) |
 
 ### Doğrulama (Windows'taki imza denetiminin karşılığı)
 
@@ -447,3 +489,5 @@ Günlük: `~/.local/state/otokurulum/otokurulum.log`.
 - RPM'de Steam, Discord ve NVIDIA için RPM Fusion yalnızca **Fedora**'da otomatik etkinleştirilir.
 - Antigravity sürümü ve SHA-256'sı betikte sabittir; yeni sürümde `ortak.sh` güncellenmelidir.
 - NVIDIA satırı Linux'ta NVIDIA App değil **sürücüdür**; NVIDIA kartı yoksa atlanır.
+- LACT yalnızca `amd64` ve Debian 13+ / Ubuntu 24.04+ (DEB) veya Fedora (RPM) içindir;
+  RHEL'de tam GUI paketi yoktur. NVIDIA'da proprietary sürücü + CUDA kitaplıkları gerekir.

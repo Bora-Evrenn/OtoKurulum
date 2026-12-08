@@ -26,7 +26,7 @@ INDIRME_DIZIN="${TMPDIR:-/tmp}/otokurulum-$(id -u 2>/dev/null || echo 0)"
 
 # ------------------------------------------------------------------ katalog
 # Windows kataloğuyla aynı anahtarlar ve sıra.
-ANAHTARLAR=(steam vscode firefox opencode cline antigravity claudecode claude discord nvidia chrome)
+ANAHTARLAR=(steam vscode firefox opencode cline antigravity claudecode claude discord nvidia chrome lact)
 
 declare -A AD=(
   [steam]="Steam"
@@ -40,6 +40,7 @@ declare -A AD=(
   [discord]="Discord"
   [nvidia]="NVIDIA sürücüsü"
   [chrome]="Google Chrome"
+  [lact]="LACT"
 )
 
 declare -A ACIKLAMA=(
@@ -54,6 +55,7 @@ declare -A ACIKLAMA=(
   [discord]="Sohbet, topluluk ve sesli görüşme"
   [nvidia]="NVIDIA ekran kartı sürücüsü (Linux'ta NVIDIA App yok)"
   [chrome]="Google'ın web tarayıcısı (resmî Google deposu)"
+  [lact]="AMD/NVIDIA/Intel ekran kartı kontrol ve izleme aracı"
 )
 
 # .desktop dosyasındaki Name= alanı için kalıp (Windows'taki Başlat menüsü araması gibi).
@@ -67,6 +69,7 @@ declare -A MASAUSTU_ADI=(
   [claude]="^Claude$"
   [discord]="^Discord$"
   [chrome]="^Google Chrome$"
+  [lact]="^LACT$"
 )
 
 # Kurulu sayılmak için yeterli komut veya dosya (boşlukla ayrılmış).
@@ -82,6 +85,7 @@ declare -A DENETIM=(
   [discord]="discord /usr/share/discord/Discord"
   [nvidia]="nvidia-smi"
   [chrome]="google-chrome google-chrome-stable /opt/google/chrome/chrome"
+  [lact]="lact /usr/bin/lact /usr/bin/lactd"
 )
 
 # Kısayol/sabitleme yapılmayacaklar (komut satırı araçları, sürücüler).
@@ -432,6 +436,21 @@ kur_claudecode_ortak() {
 nvidia_var_mi() {
   komut_var lspci && lspci 2>/dev/null | grep -qiE 'vga|3d|display' &&
     lspci 2>/dev/null | grep -iE 'vga|3d|display' | grep -qi nvidia
+}
+
+# Herhangi bir ekran kartı var mı? (LACT AMD, NVIDIA ve Intel GPU'ları destekler)
+gpu_var_mi() {
+  if komut_var lspci; then
+    lspci 2>/dev/null | grep -qiE '(vga|3d|display)'
+    return
+  fi
+  # pciutils yoksa sysfs'e bak (masaüstü/dizüstü GPU'ları card0 olarak görünür).
+  compgen -G '/sys/class/drm/card[0-9]*' >/dev/null 2>&1
+}
+
+# surum_ge <sürüm> <en-az> — "24.04" >= "24.04" gibi sürüm karşılaştırması.
+surum_ge() {
+  [[ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" == "$2" ]]
 }
 
 # ------------------------------------------------------------- komut satırı

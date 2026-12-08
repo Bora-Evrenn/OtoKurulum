@@ -170,4 +170,34 @@ kur_chrome() {
   apt_kur google-chrome-stable
 }
 
+kur_lact() {
+  # LACT: ekran kartı kontrol arayüzü (AMD/NVIDIA/Intel).
+  # Yalnızca amd64; Debian 13+ / Ubuntu 24.04+ (gtk4.14). Paket GitHub sürümünden gelir.
+  local asset=""
+  [[ "$(deb_mimari)" == "amd64" ]] || { hata "LACT yalnızca amd64 için paketleniyor."; return 1; }
+  if ! gpu_var_mi; then
+    bilgi "Ekran kartı bulunamadı; LACT kurulumu atlandı."; return 2
+  fi
+  if [[ -r /etc/os-release ]]; then . /etc/os-release; fi
+  case "${ID:-}" in
+    ubuntu)
+      if surum_ge "${VERSION_ID:-0}" 26.04; then asset="ubuntu-2604.deb"
+      elif surum_ge "${VERSION_ID:-0}" 24.04; then asset="ubuntu-2404.deb"
+      else hata "LACT Ubuntu 24.04+ (gtk4.14) gerektirir; bu sürüm: ${VERSION_ID:-bilinmiyor}."; return 1; fi ;;
+    debian)
+      surum_ge "${VERSION_ID:-0}" 13 || { hata "LACT Debian 13+ gerektirir; bu sürüm: ${VERSION_ID:-bilinmiyor}."; return 1; }
+      asset="debian-13.deb" ;;
+    *)
+      # Ubuntu/Debian türevleri (Mint, Pop!_OS ...): kod adına göre seç.
+      case "${UBUNTU_CODENAME:-}" in
+        resolute) asset="ubuntu-2604.deb" ;;
+        noble)    asset="ubuntu-2404.deb" ;;
+        *) hata "LACT için dağıtım tanınamadı (Ubuntu 24.04+ veya Debian 13+ gerekir)."; return 1 ;;
+      esac ;;
+  esac
+  github_deb_kur ilya-zlobintsev/LACT "v" "$asset" || return 1
+  yonetici systemctl enable --now lactd 2>/dev/null ||
+    uyari "lactd servisi başlatılamadı; 'sudo systemctl enable --now lactd' ile başlat."
+}
+
 ana "$@"

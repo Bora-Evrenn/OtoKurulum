@@ -173,4 +173,22 @@ gpgkey=https://dl.google.com/linux/linux_signing_key.pub"
   dnf_kur google-chrome-stable
 }
 
+kur_lact() {
+  # LACT: ekran kartı kontrol arayüzü (AMD/NVIDIA/Intel).
+  if ! gpu_var_mi; then
+    bilgi "Ekran kartı bulunamadı; LACT kurulumu atlandı."; return 2
+  fi
+  if ! fedora_mu; then
+    hata "LACT RPM kurulumu yalnızca Fedora için tanımlı (RHEL'de yalnızca headless paket var)."; return 2
+  fi
+  # Projenin resmî önerdiği Fedora yolu: Copr deposu.
+  if ! rpm -q dnf-plugins-core >/dev/null 2>&1; then
+    dnf_kur dnf-plugins-core || return 1
+  fi
+  yonetici dnf copr enable -y ilyaz/LACT || return 1
+  dnf_kur lact || return 1
+  yonetici systemctl enable --now lactd 2>/dev/null ||
+    uyari "lactd servisi başlatılamadı; 'sudo systemctl enable --now lactd' ile başlat."
+}
+
 ana "$@"
