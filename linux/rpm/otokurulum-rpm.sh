@@ -172,4 +172,10 @@ kur_lact() {
     uyari "lactd servisi başlatılamadı; 'sudo systemctl enable --now lactd' ile başlat."
 }
 
+kur_engelasici() {
+  # EngelAsici yalnızca Windows uygulamasıdır (.NET Framework); Linux'ta atlanır.
+  uyari "Engel Asici yalnızca Windows'ta çalışır (Linux sürümü yok); atlandı."
+  return 2
+}
+
 ana "$@"

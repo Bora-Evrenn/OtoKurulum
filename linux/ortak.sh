@@ -26,7 +26,7 @@ INDIRME_DIZIN="${TMPDIR:-/tmp}/otokurulum-$(id -u 2>/dev/null || echo 0)"
 
 # ------------------------------------------------------------------ katalog
 # Windows kataloğuyla aynı anahtarlar ve sıra.
-ANAHTARLAR=(steam vscode firefox opencode discord nvidia chrome lact)
+ANAHTARLAR=(steam vscode firefox opencode discord nvidia chrome lact engelasici)
 
 declare -A AD=(
   [steam]="Steam"
@@ -37,6 +37,7 @@ declare -A AD=(
   [nvidia]="NVIDIA sürücüsü"
   [chrome]="Google Chrome"
   [lact]="LACT"
+  [engelasici]="Engel Asici"
 )
 
 declare -A ACIKLAMA=(
@@ -48,6 +49,7 @@ declare -A ACIKLAMA=(
   [nvidia]="NVIDIA ekran kartı sürücüsü (Linux'ta NVIDIA App yok)"
   [chrome]="Google'ın web tarayıcısı (resmî Google deposu)"
   [lact]="AMD/NVIDIA/Intel ekran kartı kontrol ve izleme aracı"
+  [engelasici]="DPI engel atlatma aracı (yalnızca Windows)"
 )
 
 # .desktop dosyasındaki Name= alanı için kalıp (Windows'taki Başlat menüsü araması gibi).
@@ -71,10 +73,11 @@ declare -A DENETIM=(
   [nvidia]="nvidia-smi"
   [chrome]="google-chrome google-chrome-stable /opt/google/chrome/chrome"
   [lact]="lact /usr/bin/lact /usr/bin/lactd"
+  [engelasici]=""
 )
 
 # Kısayol/sabitleme yapılmayacaklar (komut satırı araçları, sürücüler).
-declare -A KISAYOL_YOK=([nvidia]=1)
+declare -A KISAYOL_YOK=([nvidia]=1 [engelasici]=1)
 
 # ------------------------------------------------------------------ günlük
 _zaman() { date '+%Y-%m-%d %H:%M:%S'; }

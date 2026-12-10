@@ -1,6 +1,6 @@
 ﻿# OtoKurulum
 
-**Steam · VS Code · Firefox Developer Edition · Google Chrome · OpenCode GUI · Discord · NVIDIA App — tek tıkla kuran Windows uygulaması (+ Linux DEB/RPM GUI ve betikleri)**
+**Steam · VS Code · Firefox Developer Edition · Google Chrome · OpenCode GUI · Discord · NVIDIA App · Engel Asici — tek tıkla kuran Windows uygulaması (+ Linux DEB/RPM GUI ve betikleri)**
 
 OtoKurulum, seçtiğin uygulamaları **winget** ile (yoksa doğrudan indirme ile) sessizce kurar.
 Her indirme **güvenilir alan adı + SHA-256 + Authenticode dijital imza** ile doğrulanır;
@@ -77,12 +77,13 @@ bash gui-kur.sh
 | winget önceliği | Önce `winget install --silent` denenir (hızlı, güncel, imza doğrulamalı) |
 | Doğrudan indirme yedeği | winget yoksa/başarısızsa resmî indirme adresinden indirip sessiz kurar |
 | **Güvenilir kaynak doğrulama** | Alan adı beyaz listesi + SHA-256 + Authenticode imza + yayıncı adı; doğrulanamayan dosya **kurulmaz** |
-| GitHub "en son sürüm" | OpenCode için sürüm **GitHub Releases API**'den çözülür; varlık `digest` özeti de doğrulanır |
+| GitHub "en son sürüm" | OpenCode ve Engel Asici için sürüm **GitHub Releases API**'den çözülür; varlık `digest` özeti de doğrulanır |
 | Kurulu algılama | Kayıt defteri + bilinen dosya yollarıyla hangi uygulama kurulu, sürümü ne |
 | Otomatik yükseltme | Kurulu uygulama seçilirse winget onu güncellemeyi dener |
 | **Tek kurulum kilidi** | Aynı anda ikinci bir kurulum başlatılamaz → indirme dosyaları çakışmaz |
 | **İndirme önbelleği** | Sabit özeti bilinen paketlerde (NVIDIA App) doğrulanmış dosya yeniden kullanılır, 176 MB tekrar indirilmez |
 | **Yeniden başlatma uyarısı** | Windows yeniden başlatma bekliyorsa günlükte uyarır (NVIDIA bu durumda erken hata verir) |
+| **Taşınabilir paketler** | Engel Asici gibi tek dosyalık araçlar doğrulanıp hedef konuma kopyalanır, klasörü kullanıcı PATH'ine eklenir — kurulum sihirbazı yok |
 | Kurulum kodu yorumu | `0` başarılı, `3010`/`1641` "başarılı ama yeniden başlatma gerekli", diğer kodlar Türkçe açıklamayla raporlanır |
 | Yönetici (UAC) | **Arayüz her zaman yönetici çalışır** (`requireAdministrator` manifest gömülü); Windows açılışta izin ister |
 | Canlı günlük | Arayüzde renkli günlük + `%APPDATA%\OtoKurulum\otokurulum.log` |
@@ -103,11 +104,17 @@ bash gui-kur.sh
 | `discord` | Discord | `Discord.Discord` | `stable.dl2.discordapp.net` (DiscordSetup.exe) |
 | `nvidia` | NVIDIA App | *(winget'te yok)* | `us.download.nvidia.com/nvapp/client/...` |
 | `chrome` | Google Chrome | `Google.Chrome` | `dl.google.com` (chrome_installer.exe) |
+| `engelasici` | **Engel Asici** (DPI engel atlatma) | *(winget'te yok)* | GitHub `Bora-Evrenn/EngelAsici` (en son sürüm, taşınabilir) |
 
 > **Not:** NVIDIA App, winget deposunda bulunmadığı için her zaman doğrudan indirme ile kurulur
 > (`-s` sessiz parametresi). NVIDIA ekran kartı olmayan makinelerde kurulum anlamsızdır.
 > Firefox Developer Edition varsayılan olarak `C:\Program Files\Firefox Developer Edition` altına
 > kurulduğu için yönetici izni ister.
+>
+> **Engel Asici taşınabilir bir araçtır:** kurulum dosyası yoktur; GitHub sürümünden indirilen
+> `EngelAsici.exe`, `%UserProfile%\.local\bin\engel-asici.exe` konumuna kopyalanır ve bu klasör
+> **kullanıcı PATH**'ine eklenir. Yeni bir terminal açıp `engel-asici` yazman yeterli
+> (ayarı `%APPDATA%\EngelAsici\config.json` içinde saklanır; yalnızca Windows).
 
 ---
 
@@ -216,6 +223,7 @@ Her paket için sıra şudur (`src/Kurulum.cs`):
    | OpenCode (NSIS) | `/S` |
    | Discord (Squirrel) | `--silent` |
    | NVIDIA App | `-s` |
+   | Engel Asici | *(yok — taşınabilir: dosya kopyalanır + PATH)* |
 
 3. **Doğrulama** — kayıt defterindeki `Uninstall` kayıtları (DisplayName/DisplayVersion)
    ve bilinen `exe` yolları kontrol edilir; kurulum arka planda sürüyorsa en fazla 180 sn beklenir.
@@ -254,6 +262,7 @@ Doğrudan indirme yolunda **her dosya** kurulmadan önce üç katmanlı kontroll
 | discord | discordapp.net, discordapp.com, discord.com | `Discord Inc.` | — |
 | nvidia | nvidia.com | `NVIDIA Corporation` | `d70cc78e…39576a` |
 | chrome | dl.google.com, google.com | `Google LLC` | — |
+| engelasici | github.com, githubusercontent.com | *(imzasız — GitHub digest + sabit SHA-256 zorunlu)* | `378f62e4…02036` |
 
 Politikayı görmek için:
 
@@ -413,6 +422,11 @@ powershell -ExecutionPolicy Bypass -File .\tools\manifest-kontrol.ps1
 - **İmza politikası testleri** (`tools/TasinabilirTest.cs`) — tümü geçti:
   imzasız + SHA-256 eşleşti → kabul · hash yanlış → red · imza zorunlu ama imzasız → red ·
   izinsiz alan adı → red · PATH ekleme idempotent (tek kayıt).
+- **Engel Asici (taşınabilir, gerçek kurulum):** GitHub `Bora-Evrenn/EngelAsici` sürümünden
+  indirildi → alan adı `release-assets.githubusercontent.com` ✔ → GitHub `digest` SHA-256
+  eşleşti (`378f62e4…02036`) → imza yok (izinli, sabit özet esas) → dosya
+  `%UserProfile%\.local\bin\engel-asici.exe` konumuna kopyalandı → klasör **kullanıcı PATH'ine**
+  eklendi → masaüstü kısayolu oluşturuldu → `--liste` **kurulu** gösterdi.
 - **NVIDIA App (gerçek kurulum):** yeni yönetici manifesti ile 11:19'da kuruldu —
   indirme → GÜVENİLİR → `-s` → **"kurulum doğrulandı (v11.0.9.565)"** (33 sn).
 - **Seçim belirsizliği düzeltildi:** kısmi ad eşleşmesi yanlış paket seçimine yol açabiliyordu;
@@ -457,6 +471,7 @@ Günlük: `~/.local/state/otokurulum/otokurulum.log`.
 | NVIDIA | `ubuntu-drivers` / Debian `nvidia-driver` | `akmod-nvidia` (RPM Fusion) |
 | Google Chrome | Google APT deposu (`google-chrome-stable`) | Google RPM deposu (`google-chrome-stable`) |
 | LACT | GitHub sürümü `.deb` (`debian-13` / `ubuntu-2404`) | Fedora Copr (`ilyaz/LACT`) |
+| Engel Asici | **yok** (yalnızca Windows) | **yok** (yalnızca Windows) |
 
 ### Doğrulama (Windows'taki imza denetiminin karşılığı)
 
@@ -484,3 +499,5 @@ Günlük: `~/.local/state/otokurulum/otokurulum.log`.
   RHEL'de tam GUI paketi yoktur. NVIDIA'da proprietary sürücü + CUDA kitaplıkları gerekir.
 - Linux GUI için Python 3 + Tkinter ve grafik bir oturum gerekir; başlatıcı eksik Tkinter'ı
   `python3-tk` / `python3-tkinter` paketiyle kurmayı dener.
+- Engel Asici yalnızca Windows uygulamasıdır; Linux'ta katalogda görünür ancak kurulumda
+  "yalnızca Windows" uyarısıyla **atlanır** (başarısız sayılmaz).

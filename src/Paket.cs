@@ -370,6 +370,40 @@ namespace OtoKurulum
                 WebSayfasi = "https://www.google.com/chrome/"
             });
 
+            // 8) Engel Asici (DPI engel atlatma — taşınabilir tek dosya) -------
+            liste.Add(new Paket
+            {
+                Anahtar = "engelasici",
+                Ad = "Engel Asici",
+                Aciklama = "DPI/SNI engel atlatma aracı (yerel projeden GitHub sürümü)",
+                WingetId = null,
+                Tur = PaketTuru.Tasinabilir,
+                KuruluAdlar = new string[0],
+                KuruluYollar = new string[]
+                {
+                    "%UserProfile%\\.local\\bin\\engel-asici.exe",
+                    "%LocalAppData%\\Programs\\EngelAsici\\EngelAsici.exe"
+                },
+                IndirmeUrl = "https://github.com/Bora-Evrenn/EngelAsici/releases/download/v1.0.0/EngelAsici.exe",
+                DosyaAdi = "EngelAsici.exe",
+                GitHubRepo = "Bora-Evrenn/EngelAsici",
+                GitHubEtiketOneki = "v",
+                GitHubVarlikSon = "EngelAsici.exe",
+                HedefYol = "%UserProfile%\\.local\\bin\\engel-asici.exe",
+                SessizArg = null,
+                GuvenilirAlanlar = new string[] { "github.com", "githubusercontent.com" },
+                Imzacilar = new string[0],
+                ImzaGerekmez = true,   // imzasız yerel derleme; GitHub digest + sabit SHA-256 zorunlu
+                Sha256 = "378f62e4ee9ee29354b288c3146bc65d493f56622bbb4bb974e0bc76e2002036",
+                KisayolAdlari = new string[] { "^Engel Asici$","^EngelAsici$" },
+                ProgramYollari = new string[]
+                {
+                    "%UserProfile%\\.local\\bin\\engel-asici.exe"
+                },
+                YoneticiGerekir = false,
+                WebSayfasi = "https://github.com/Bora-Evrenn/EngelAsici/releases"
+            });
+
             return liste;
         }
     }

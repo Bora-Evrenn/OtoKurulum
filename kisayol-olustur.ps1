@@ -22,7 +22,7 @@ $lnk = $shell.CreateShortcut($lnkPath)
 $lnk.TargetPath       = $exe
 $lnk.WorkingDirectory = $workDir
 $lnk.IconLocation     = "$exe,0"
-$lnk.Description      = "OtoKurulum - toplu uygulama kurulumu (Steam, VS Code, Firefox Dev Edition, OpenCode, Discord, NVIDIA App)"
+$lnk.Description      = "OtoKurulum - toplu uygulama kurulumu (Steam, VS Code, Firefox Dev Edition, OpenCode, Discord, NVIDIA App, Engel Asici)"
 $lnk.WindowStyle      = 1
 $lnk.Save()
 
