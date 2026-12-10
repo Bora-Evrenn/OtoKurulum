@@ -113,28 +113,6 @@ kur_opencode() {
   esac
 }
 
-kur_cline() {
-  case "$(deb_mimari)" in
-    amd64) github_deb_kur cline/cline "desktop-v" "_amd64.deb" ;;
-    arm64) github_deb_kur cline/cline "desktop-v" "_arm64.deb" ;;
-    *) hata "Cline için bu mimaride paket yok."; return 1 ;;
-  esac
-}
-
-kur_antigravity() { kur_antigravity_ortak; }
-
-kur_claudecode() { kur_claudecode_ortak; }
-
-kur_claude() {
-  # Claude Desktop Linux (beta): Anthropic'in resmî APT deposu.
-  depo_anahtari https://downloads.claude.ai/claude-desktop/key.asc \
-    /usr/share/keyrings/claude-desktop-archive-keyring.asc \
-    31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE || return 1
-  depo_satiri /etc/apt/sources.list.d/claude-desktop.list \
-    "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main"
-  apt_kur claude-desktop
-}
-
 kur_discord() {
   local dosya="$INDIRME_DIZIN/discord.deb"
   [[ "$(deb_mimari)" == "amd64" ]] || { hata "Discord yalnızca amd64 için."; return 1; }

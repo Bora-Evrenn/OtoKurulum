@@ -19,17 +19,17 @@ internal static class TasinabilirTest
 
         // --- 1) Taşınabilir paket: imza yok + hash doğru -> kabul ---
         Paket p = PaketYap(ozet, true);
-        Kontrol(p, imzasizExe, "downloads.claude.ai", ozet, true,
+        Kontrol(p, imzasizExe, "downloads.ornek.com", ozet, true,
             "imzasız + SHA-256 eşleşti -> KABUL");
 
         // --- 2) Hash yanlış -> red ---
-        Kontrol(p, imzasizExe, "downloads.claude.ai",
+        Kontrol(p, imzasizExe, "downloads.ornek.com",
             "0000000000000000000000000000000000000000000000000000000000000000", false,
             "SHA-256 uyuşmadı -> RED");
 
         // --- 3) ImzaGerekmez=false -> imza yoksa red ---
         Paket katı = PaketYap(ozet, false);
-        Kontrol(katı, imzasizExe, "downloads.claude.ai", ozet, false,
+        Kontrol(katı, imzasizExe, "downloads.ornek.com", ozet, false,
             "imza zorunlu ama dosya imzasız -> RED");
 
         // --- 4) Yanlış alan adı -> red ---
@@ -74,12 +74,12 @@ internal static class TasinabilirTest
     private static Paket PaketYap(string ozet, bool imzaGerekmez)
     {
         Paket p = new Paket();
-        p.Anahtar = "claudecode";
-        p.Ad = "Claude Code";
+        p.Anahtar = "ornekportable";
+        p.Ad = "Ornek Tasinabilir Arac";
         p.Tur = PaketTuru.Tasinabilir;
-        p.HedefYol = @"%UserProfile%\.local\bin\claude.exe";
-        p.GuvenilirAlanlar = new string[] { "claude.ai", "anthropic.com" };
-        p.Imzacilar = new string[] { "Anthropic" };
+        p.HedefYol = @"%UserProfile%\.local\bin\ornek.exe";
+        p.GuvenilirAlanlar = new string[] { "ornek.com" };
+        p.Imzacilar = new string[] { "Ornek Yayinci" };
         p.ImzaGerekmez = imzaGerekmez;
         p.Sha256 = ozet;
         return p;

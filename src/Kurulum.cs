@@ -392,7 +392,7 @@ namespace OtoKurulum
             if (File.Exists(hedef))
             {
                 Log.Info("{0}: kurulum doğrulandı — yeni bir terminalde `{1}` komutunu kullanabilirsin.",
-                    p.Ad, p.Anahtar == "claudecode" ? "claude" : Path.GetFileNameWithoutExtension(hedef));
+                    p.Ad, Path.GetFileNameWithoutExtension(hedef));
                 return true;
             }
 

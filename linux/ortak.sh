@@ -26,17 +26,13 @@ INDIRME_DIZIN="${TMPDIR:-/tmp}/otokurulum-$(id -u 2>/dev/null || echo 0)"
 
 # ------------------------------------------------------------------ katalog
 # Windows kataloğuyla aynı anahtarlar ve sıra.
-ANAHTARLAR=(steam vscode firefox opencode cline antigravity claudecode claude discord nvidia chrome lact)
+ANAHTARLAR=(steam vscode firefox opencode discord nvidia chrome lact)
 
 declare -A AD=(
   [steam]="Steam"
   [vscode]="Visual Studio Code"
   [firefox]="Firefox Developer Edition"
   [opencode]="OpenCode GUI"
-  [cline]="Cline GUI"
-  [antigravity]="Antigravity GUI"
-  [claudecode]="Claude Code"
-  [claude]="Claude Desktop"
   [discord]="Discord"
   [nvidia]="NVIDIA sürücüsü"
   [chrome]="Google Chrome"
@@ -48,10 +44,6 @@ declare -A ACIKLAMA=(
   [vscode]="Kod editörü (Microsoft deposu)"
   [firefox]="Web geliştiricileri için Firefox (Mozilla deposu)"
   [opencode]="Açık kaynak AI kodlama ajanı — masaüstü sürümü"
-  [cline]="Cline kodlama ajanının masaüstü uygulaması"
-  [antigravity]="Google'ın AI ajan masaüstü uygulaması (Antigravity 2.0)"
-  [claudecode]="Anthropic'in terminal tabanlı AI kodlama ajanı (CLI)"
-  [claude]="Claude'un resmî masaüstü uygulaması (Linux beta)"
   [discord]="Sohbet, topluluk ve sesli görüşme"
   [nvidia]="NVIDIA ekran kartı sürücüsü (Linux'ta NVIDIA App yok)"
   [chrome]="Google'ın web tarayıcısı (resmî Google deposu)"
@@ -64,9 +56,6 @@ declare -A MASAUSTU_ADI=(
   [vscode]="^Visual Studio Code$"
   [firefox]="^Firefox Developer Edition$"
   [opencode]="^OpenCode"
-  [cline]="^Cline$"
-  [antigravity]="^Antigravity$"
-  [claude]="^Claude$"
   [discord]="^Discord$"
   [chrome]="^Google Chrome$"
   [lact]="^LACT$"
@@ -78,10 +67,6 @@ declare -A DENETIM=(
   [vscode]="code"
   [firefox]="firefox-devedition /usr/lib/firefox-devedition/firefox /opt/firefox-devedition/firefox"
   [opencode]=""
-  [cline]=""
-  [antigravity]="/opt/antigravity/antigravity"
-  [claudecode]="$HOME/.local/bin/claude claude"
-  [claude]="claude-desktop"
   [discord]="discord /usr/share/discord/Discord"
   [nvidia]="nvidia-smi"
   [chrome]="google-chrome google-chrome-stable /opt/google/chrome/chrome"
@@ -89,7 +74,7 @@ declare -A DENETIM=(
 )
 
 # Kısayol/sabitleme yapılmayacaklar (komut satırı araçları, sürücüler).
-declare -A KISAYOL_YOK=([claudecode]=1 [nvidia]=1)
+declare -A KISAYOL_YOK=([nvidia]=1)
 
 # ------------------------------------------------------------------ günlük
 _zaman() { date '+%Y-%m-%d %H:%M:%S'; }
@@ -356,88 +341,6 @@ son_islemler() {
       varsayilan_tarayici_yap "$a" "$kimlik"
     fi
   done
-}
-
-# Uygulama menüsü girdisi oluşturur (tarball ile kurulanlar için).
-masaustu_girdisi_yaz() {
-  local dosya="$1" ad="$2" exec_k="$3" simge="$4" aciklama="$5" kategori="$6"
-  if [[ $KURU -eq 1 ]]; then
-    printf '%s [KURU ] masaüstü girdisi yaz %s (Exec=%s)\n' "$(_zaman)" "$dosya" "$exec_k"; return 0
-  fi
-  yonetici tee "$dosya" >/dev/null <<EOF
-[Desktop Entry]
-Type=Application
-Name=$ad
-Comment=$aciklama
-Exec=$exec_k %U
-Icon=$simge
-Terminal=false
-Categories=$kategori
-StartupWMClass=$ad
-EOF
-  yonetici chmod 644 "$dosya"
-  komut_var update-desktop-database && yonetici update-desktop-database /usr/share/applications >/dev/null 2>&1
-  return 0
-}
-
-# ------------------------------------------------- aileden bağımsız kurulumlar
-
-# Antigravity: Google yalnızca tarball yayınlıyor (paket deposu yok). Sürüme sabit
-# adres + SHA-256 (bu sürüm için hesaplandı), /opt/antigravity altına kurulur.
-ANTIGRAVITY_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.38.0-4725664708952064/linux-x64/Antigravity.tar.gz"
-ANTIGRAVITY_SHA256="7e4ab69b1e5074faf438ec66916bc5a1ece3405447fe1d3815b20ebdee4fe07b"
-
-kur_antigravity_ortak() {
-  local dosya="$INDIRME_DIZIN/Antigravity.tar.gz" gecici
-  if [[ "$(uname -m)" != "x86_64" ]]; then
-    hata "Antigravity için yalnızca x86_64 Linux paketi tanımlı."; return 1
-  fi
-  indir "$ANTIGRAVITY_URL" "$dosya" storage.googleapis.com || return 1
-  sha256_dogrula "$dosya" "$ANTIGRAVITY_SHA256" || return 1
-  gecici="$INDIRME_DIZIN/antigravity-acilan"
-  calistir rm -rf "$gecici" && calistir mkdir -p "$gecici" &&
-  calistir tar -xzf "$dosya" -C "$gecici" || { hata "Arşiv açılamadı."; return 1; }
-  yonetici rm -rf /opt/antigravity
-  yonetici mv "$gecici/Antigravity-x64" /opt/antigravity || { hata "/opt/antigravity oluşturulamadı."; return 1; }
-  # Electron korumalı alanı (sandbox) root sahipli ve setuid olmalı.
-  yonetici chown root:root /opt/antigravity/chrome-sandbox
-  yonetici chmod 4755 /opt/antigravity/chrome-sandbox
-  yonetici ln -sf /opt/antigravity/antigravity /usr/local/bin/antigravity
-  masaustu_girdisi_yaz /usr/share/applications/antigravity.desktop "Antigravity" \
-    /opt/antigravity/antigravity applications-development "${ACIKLAMA[antigravity]}" "Development;"
-  calistir rm -f "$dosya"
-}
-
-# Claude Code: tek dosyalık ikili ~/.local/bin/claude (yönetici gerekmez).
-# Sürüm ve SHA-256, Anthropic'in yayınladığı manifest.json'dan okunur.
-kur_claudecode_ortak() {
-  local mimari surum ozet hedef="$HOME/.local/bin/claude" dosya
-  case "$(uname -m)" in
-    x86_64)  mimari="linux-x64" ;;
-    aarch64) mimari="linux-arm64" ;;
-    *) hata "Desteklenmeyen mimari: $(uname -m)"; return 1 ;;
-  esac
-  # musl tabanlı sistemler (Alpine) için ayrı ikili
-  if ldd --version 2>&1 | grep -qi musl; then mimari="$mimari-musl"; fi
-  surum=$(curl -fsSL --proto '=https' https://downloads.claude.ai/claude-code-releases/latest) || {
-    hata "Claude Code sürüm bilgisi alınamadı."; return 1; }
-  # manifest.json: "platforms": { "linux-x64": { "binary": ..., "checksum": "<sha256>", ... } }
-  ozet=$(curl -fsSL --proto '=https' "https://downloads.claude.ai/claude-code-releases/$surum/manifest.json" |
-         tr -d ' \n\r\t' | grep -oE "\"$mimari\":\{[^}]*\}" |
-         grep -oE '"checksum":"[0-9a-f]{64}"' | cut -d'"' -f4)
-  if [[ ! "$ozet" =~ ^[0-9a-f]{64}$ ]]; then hata "Claude Code manifest.json okunamadı."; return 1; fi
-  bilgi "Claude Code $surum ($mimari)"
-  dosya="$INDIRME_DIZIN/claude-$surum"
-  indir "https://downloads.claude.ai/claude-code-releases/$surum/$mimari/claude" "$dosya" claude.ai anthropic.com || return 1
-  sha256_dogrula "$dosya" "$ozet" || return 1
-  calistir mkdir -p "$HOME/.local/bin"
-  calistir install -m 755 "$dosya" "$hedef" || return 1
-  calistir rm -f "$dosya"
-  case ":$PATH:" in
-    *":$HOME/.local/bin:"*) ;;
-    *) uyari "~/.local/bin PATH'te değil. ~/.bashrc dosyana ekle: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
-  esac
-  bilgi "Claude Code kuruldu: $hedef (yeni terminalde 'claude')."
 }
 
 nvidia_var_mi() {

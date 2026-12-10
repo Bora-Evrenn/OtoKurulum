@@ -6,7 +6,7 @@ using OtoKurulum;
 
 /// <summary>
 /// Taşınabilir paket akışının uçtan uca testi: indirme -> doğrulama -> hedefe kopyalama -> PATH.
-/// Gerçek Claude Code dosyası 400 MB olduğu için küçük bir dosya ile aynı kod yolu sınanır.
+/// Gerçek bir kurulum dosyası yerine küçük bir dosya ile aynı kod yolu sınanır.
 /// </summary>
 internal static class PortableE2ETest
 {
@@ -17,7 +17,7 @@ internal static class PortableE2ETest
 
         string testKlasor = Path.Combine(Path.GetTempPath(), "oto_portable_test");
         string hedef = Path.Combine(testKlasor, "testapp.exe");
-        string kaynak = "https://claude.ai/favicon.ico";
+        string kaynak = "https://www.google.com/favicon.ico";
 
         Console.WriteLine("1) Ön indirme (özeti sabitlemek için): " + kaynak);
         string gecici = Path.Combine(Path.GetTempPath(), "oto_onindirme.bin");
@@ -37,8 +37,8 @@ internal static class PortableE2ETest
         p.IndirmeUrl = kaynak;
         p.DosyaAdi = "test-portable-dosya.bin";
         p.HedefYol = hedef;
-        p.GuvenilirAlanlar = new string[] { "claude.ai" };
-        p.Imzacilar = new string[] { "Anthropic" };
+        p.GuvenilirAlanlar = new string[] { "google.com" };
+        p.Imzacilar = new string[] { "Google LLC" };
         p.ImzaGerekmez = true;
         p.Sha256 = ozet;
 

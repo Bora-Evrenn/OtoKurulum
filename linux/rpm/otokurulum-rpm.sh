@@ -123,25 +123,6 @@ kur_opencode() {
   esac
 }
 
-kur_cline() {
-  case "$(uname -m)" in
-    x86_64)  github_rpm_kur cline/cline "desktop-v" "_x86_64.rpm" ;;
-    aarch64) github_rpm_kur cline/cline "desktop-v" "_aarch64.rpm" ;;
-    *) hata "Cline için bu mimaride paket yok."; return 1 ;;
-  esac
-}
-
-kur_antigravity() { kur_antigravity_ortak; }
-
-kur_claudecode() { kur_claudecode_ortak; }
-
-kur_claude() {
-  # Anthropic, Claude Desktop'ı Linux'ta yalnızca Debian/Ubuntu için yayınlıyor.
-  uyari "Claude Desktop'ın Fedora/RHEL sürümü yok (yalnızca Debian/Ubuntu beta). Atlandı;" \
-        "aynı ajan için 'claudecode' (Claude Code CLI) kurulabilir."
-  return 2
-}
-
 kur_discord() {
   rpmfusion_etkinlestir || return 1
   dnf_kur discord

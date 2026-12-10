@@ -35,8 +35,9 @@ public class ManifestOku {
 '@
 Add-Type -TypeDefinition $kod
 
-foreach ($f in @('C:\Users\Bora\AppData\Local\Cline\OtoKurulum\build\OtoKurulum.exe',
-                 'C:\Users\Bora\AppData\Local\Cline\OtoKurulum\build\OtoKurulum-cli.exe')) {
+$kok = Split-Path -Parent $PSScriptRoot
+foreach ($f in @((Join-Path $kok 'build\OtoKurulum.exe'),
+                 (Join-Path $kok 'build\OtoKurulum-cli.exe'))) {
     Write-Host ("=== " + (Split-Path $f -Leaf) + " ===") -ForegroundColor Cyan
     $m = [ManifestOku]::Oku($f)
     if ($m -like 'HATA*' -or $m -eq 'RT_MANIFEST kaynagi YOK' -or $m -eq 'kaynak okunamadi') {

@@ -22,8 +22,9 @@ public class PW {
 '@
 Add-Type -TypeDefinition $kod -ReferencedAssemblies System.Drawing
 
-$exe = 'C:\Users\Bora\AppData\Local\Cline\OtoKurulum\build\OtoKurulum.exe'
-$png = 'C:\Users\Bora\AppData\Local\Cline\OtoKurulum\ekran.png'
+$kok = Split-Path -Parent $PSScriptRoot
+$exe = Join-Path $kok 'build\OtoKurulum.exe'
+$png = Join-Path $kok 'ekran.png'
 
 $p = Start-Process -FilePath $exe -PassThru
 Start-Sleep -Seconds 7

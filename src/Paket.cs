@@ -55,10 +55,10 @@ namespace OtoKurulum
         /// <summary>Doğrudan indirme adresi (sabit sürüm veya "latest" bağlantısı).</summary>
         public string IndirmeUrl;
 
-        /// <summary>GitHub deposu (varsa "en son sürüm" buradan bulunur), ör. "cline/cline".</summary>
+        /// <summary>GitHub deposu (varsa "en son sürüm" buradan bulunur), ör. "anomalyco/opencode".</summary>
         public string GitHubRepo;
 
-        /// <summary>GitHub sürüm etiketi öneki (ör. "desktop-v"); null ise ilk sürüm kullanılır.</summary>
+        /// <summary>GitHub sürüm etiketi öneki (ör. "v"); null ise ilk sürüm kullanılır.</summary>
         public string GitHubEtiketOneki;
 
         /// <summary>GitHub varlık (asset) adının sonu, ör. "_x64-setup.exe".</summary>
@@ -90,7 +90,7 @@ namespace OtoKurulum
 
         /// <summary>
         /// Taşınabilir pakette dosyanın kopyalanacağı hedef yol (%VAR% genişletilir).
-        /// Örn. <c>%UserProfile%\.local\bin\claude.exe</c>
+        /// Örn. <c>%UserProfile%\.local\bin\ornek.exe</c>
         /// </summary>
         public string HedefYol;
 
@@ -287,120 +287,7 @@ namespace OtoKurulum
                 WebSayfasi = "https://opencode.ai/download"
             });
 
-            // 5) Cline (masaüstü arayüz) ------------------------------------
-            liste.Add(new Paket
-            {
-                Anahtar = "cline",
-                Ad = "Cline GUI",
-                Aciklama = "Cline kodlama ajanının masaüstü uygulaması",
-                WingetId = "Cline.ClineDesktop",
-                KuruluAdlar = new string[] { "^Cline$" },
-                KuruluYollar = new string[]
-                {
-                    "%LocalAppData%\\Cline\\cline-app.exe"
-                },
-                IndirmeUrl = "https://github.com/cline/cline/releases/download/desktop-v0.0.51/Cline_0.0.51_x64-setup.exe",
-                DosyaAdi = "Cline-setup.exe",
-                GitHubRepo = "cline/cline",
-                GitHubEtiketOneki = "desktop-v",
-                GitHubVarlikSon = "_x64-setup.exe",
-                SessizArg = "/S",
-                GuvenilirAlanlar = new string[] { "github.com", "githubusercontent.com" },
-                Imzacilar = new string[] { "Cline Bot Inc." },
-                KisayolAdlari = new string[] { "^Cline$" },
-                ProgramYollari = new string[] { "%LocalAppData%\\Cline\\cline-app.exe" },
-                YoneticiGerekir = false,
-                WebSayfasi = "https://cline.bot/desktop"
-            });
-
-            // 6) Antigravity (Google — ajan masaüstü uygulaması, IDE'den bağımsız) --
-            // Not: "Antigravity IDE" (Google.AntigravityIDE) ayrı bir pakettir.
-            liste.Add(new Paket
-            {
-                Anahtar = "antigravity",
-                Ad = "Antigravity GUI",
-                Aciklama = "Google'ın AI ajan masaüstü uygulaması (Antigravity 2.0)",
-                WingetId = "Google.Antigravity",
-                // electron-builder kaydı: "Antigravity 2.38.0" (IDE'nin "Antigravity IDE" kaydıyla karışmaz)
-                KuruluAdlar = new string[] { "^Antigravity \\d" },
-                KuruluYollar = new string[]
-                {
-                    "%LocalAppData%\\Programs\\Antigravity\\Antigravity.exe"
-                },
-                IndirmeUrl = "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.38.0-4725664708952064/windows-x64/Antigravity-x64.exe",
-                DosyaAdi = "Antigravity-x64.exe",
-                SessizArg = "/S",
-                GuvenilirAlanlar = new string[] { "storage.googleapis.com" },
-                Imzacilar = new string[] { "Google LLC" },
-                Sha256 = "4f083e3856f7f4741baa797a355bac443ba4207e9d4b87ec8fae424842098d5d",
-                KisayolAdlari = new string[] { "^Antigravity$" },
-                ProgramYollari = new string[]
-                {
-                    "%LocalAppData%\\Programs\\Antigravity\\Antigravity.exe"
-                },
-                YoneticiGerekir = false,
-                WebSayfasi = "https://antigravity.google/download"
-            });
-
-            // 7) Claude Code (terminal ajanı — tek dosyalık taşınabilir araç) --
-            liste.Add(new Paket
-            {
-                Anahtar = "claudecode",
-                Ad = "Claude Code",
-                Aciklama = "Anthropic'in terminal tabanlı AI kodlama ajanı (CLI)",
-                WingetId = "Anthropic.ClaudeCode",
-                Tur = PaketTuru.Tasinabilir,
-                KuruluAdlar = new string[] { "^Claude Code$" },
-                KuruluYollar = new string[]
-                {
-                    "%UserProfile%\\.local\\bin\\claude.exe",
-                    "%LocalAppData%\\Microsoft\\WinGet\\Links\\claude.exe"
-                },
-                IndirmeUrl = "https://downloads.claude.ai/claude-code-releases/2.1.334/win32-x64/claude.exe",
-                DosyaAdi = "claude-code-2.1.334.exe",
-                HedefYol = "%UserProfile%\\.local\\bin\\claude.exe",
-                SessizArg = null,
-                GuvenilirAlanlar = new string[] { "claude.ai", "anthropic.com" },
-                Imzacilar = new string[] { "Anthropic" },
-                ImzaGerekmez = true,   // imza varsa yine doğrulanır; yoksa SHA-256 esas alınır
-                KisayolYok = true,     // komut satırı aracı: masaüstü/görev çubuğu kısayolu yok
-                Sha256 = "2d475c75332dfeb351a5b3596afdef2d9c9a221364b8c975c52bf350a3f62886",
-                YoneticiGerekir = false,
-                WebSayfasi = "https://code.claude.com/docs/en/setup"
-            });
-
-            // 8) Claude (masaüstü uygulaması — Claude Code GUI) --------------
-            // Claude Code'un masaüstü/GUI deneyimi resmî Claude uygulamasında sunulur.
-            liste.Add(new Paket
-            {
-                Anahtar = "claude",
-                Ad = "Claude Desktop",
-                Aciklama = "Claude Code'lu resmî masaüstü uygulaması (GUI)",
-                WingetId = "Anthropic.Claude",
-                KuruluAdlar = new string[] { "^Claude$", "^Claude Desktop" },
-                KuruluYollar = new string[]
-                {
-                    "%LocalAppData%\\AnthropicClaude\\Update.exe",
-                    "%LocalAppData%\\AnthropicClaude\\claude.exe",
-                    "%LocalAppData%\\Programs\\Claude\\Claude.exe"
-                },
-                IndirmeUrl = "https://downloads.claude.ai/releases/win32/x64/18.19841.1/Claude-8de9990d09702d40816f7eba4cbf8cdb52d52f5b.exe",
-                DosyaAdi = "ClaudeSetup.exe",
-                SessizArg = "--silent",
-                GuvenilirAlanlar = new string[] { "claude.ai", "anthropic.com" },
-                Imzacilar = new string[] { "Anthropic" },
-                Sha256 = "6d49474f17c8b6ce3ea6583ec70c5f2dfa0a4b0eaeb40d2120eecead92510ee6",
-                KisayolAdlari = new string[] { "^Claude$" },
-                ProgramYollari = new string[]
-                {
-                    "%LocalAppData%\\AnthropicClaude\\claude.exe",
-                    "%LocalAppData%\\Programs\\Claude\\Claude.exe"
-                },
-                YoneticiGerekir = false,
-                WebSayfasi = "https://claude.ai/download"
-            });
-
-            // 9) Discord ----------------------------------------------------
+            // 5) Discord ----------------------------------------------------
             liste.Add(new Paket
             {
                 Anahtar = "discord",
@@ -424,7 +311,7 @@ namespace OtoKurulum
                 WebSayfasi = "https://discord.com/download"
             });
 
-            // 10) NVIDIA App -------------------------------------------------
+            // 6) NVIDIA App -------------------------------------------------
             // winget deposunda paketi yok; yalnızca doğrudan indirme kullanılır.
             liste.Add(new Paket
             {
@@ -453,7 +340,7 @@ namespace OtoKurulum
                 WebSayfasi = "https://www.nvidia.com/en-us/software/nvidia-app/"
             });
 
-            // 11) Google Chrome ----------------------------------------------
+            // 7) Google Chrome ----------------------------------------------
             liste.Add(new Paket
             {
                 Anahtar = "chrome",
